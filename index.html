@@ -83,7 +83,7 @@ label.btn input[type=file]{position:absolute;inset:0;width:100%;height:100%;opac
 <div class="app">
   <header>
     <h1>Reelspace<span>.</span></h1>
-    <div class="meta" id="meta">wersja 11 · 1080 × 1920</div>
+    <div class="meta" id="meta">wersja 12 · <a href="regulamin.html" target="_blank" style="color:inherit">regulamin</a> · <a href="prywatnosc.html" target="_blank" style="color:inherit">prywatność</a></div>
   </header>
 
   <div class="stage">
@@ -741,11 +741,14 @@ async function loadOnline3D(){
   }catch(err){ $('libMoreTitle').textContent = 'Modele z internetu działają w wersji apki pod własnym adresem (GitHub Pages).'; }
 }
 $('giphyKey').value = lsGet('giphyKey');
+// wspólny klucz GIPHY właściciela apki z pliku config.json (na GitHub Pages)
+let sharedGiphyKey = '';
+fetch('config.json').then(r => r.ok ? r.json() : {}).then(c => { sharedGiphyKey = (c && c.giphyKey || '').trim(); }).catch(() => {});
 $('giphyKeySave').onclick = () => { lsSet('giphyKey', $('giphyKey').value.trim()); $('giphyKeyRow').hidden = true; giphySearch(); };
 $('giphyGo').onclick = () => giphySearch();
 $('giphyQ').addEventListener('keydown', e => { if(e.key === 'Enter') giphySearch(); });
 async function giphySearch(){
-  const key = ($('giphyKey').value || lsGet('giphyKey')).trim(), q = $('giphyQ').value.trim() || 'sparkle';
+  const key = ($('giphyKey').value || lsGet('giphyKey') || sharedGiphyKey).trim(), q = $('giphyQ').value.trim() || 'sparkle';
   if(!key){ $('giphyKeyRow').hidden = false; $('libMsg').textContent = 'Wklej darmowy klucz z developers.giphy.com'; return; }
   $('libMoreTitle').textContent = 'GIPHY: szukam „' + q + '”…'; $('libMore').textContent = '';
   try{
